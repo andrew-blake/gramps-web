@@ -15,6 +15,7 @@ import {
   prettyTimeDiffTimestamp,
   filterCounts,
   clickKeyHandler,
+  fileExtension,
 } from '../util.js'
 import {
   associationsFilter,
@@ -240,7 +241,7 @@ export class GrampsjsViewMediaObjects extends GrampsjsViewObjectsBase {
   get _fetchUrl() {
     return `/api/media/?locale=${
       this.appState.i18n.lang || 'en'
-    }&profile=self&keys=gramps_id,mime,desc,change,handle,private,checksum,profile,extended&extend=tag_list`
+    }&profile=self&keys=gramps_id,mime,desc,path,change,handle,private,checksum,profile,extended&extend=tag_list`
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -495,6 +496,8 @@ export class GrampsjsViewMediaObjects extends GrampsjsViewObjectsBase {
           square
           mime="${row.mime}"
           checksum="${row.checksum}"
+          caption="${row.desc || row.gramps_id}"
+          fileType="${fileExtension(row.path)}"
         ></grampsjs-img>
         ${this._selectionMode
           ? html`<div class="tile-check">

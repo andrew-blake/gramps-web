@@ -65,6 +65,40 @@ class GrampsjsImg extends LitElement {
           aspect-ratio: unset;
         }
 
+        .captioned {
+          position: relative;
+          height: 100%;
+        }
+
+        /* keep most of the icon above the caption */
+        .captioned path {
+          transform: translate(3px, -3px) scale(0.75);
+        }
+
+        .caption {
+          position: absolute;
+          inset: auto 0 0;
+          padding: 6px 8px var(--grampsjs-img-caption-inset, 6px);
+          font-size: 13px;
+          line-height: 17px;
+          color: var(--grampsjs-body-font-color);
+          background-color: var(--grampsjs-color-shade-240);
+        }
+
+        .caption .title {
+          display: -webkit-box;
+          -webkit-box-orient: vertical;
+          -webkit-line-clamp: var(--grampsjs-img-caption-lines, 2);
+          overflow: hidden;
+          overflow-wrap: anywhere;
+        }
+
+        .caption .type {
+          text-transform: uppercase;
+          font-size: 11px;
+          color: var(--grampsjs-body-font-color-60);
+        }
+
         .video {
           position: relative;
           display: inline-block;
@@ -110,6 +144,8 @@ class GrampsjsImg extends LitElement {
       radius: {type: Number},
       checksum: {type: String},
       fallbackIcon: {type: String},
+      caption: {type: String},
+      fileType: {type: String},
       _error: {type: Boolean},
       _imgGeneration: {type: Number},
     }
@@ -127,6 +163,8 @@ class GrampsjsImg extends LitElement {
     this.radius = 0
     this.checksum = null
     this.fallbackIcon = ''
+    this.caption = ''
+    this.fileType = ''
     this._error = false
     this._imgGeneration = 0
     this._handleTokenRefreshed = this._handleTokenRefreshed.bind(this)
@@ -327,6 +365,20 @@ class GrampsjsImg extends LitElement {
     </svg>`
   }
 
+  // Media without a thumbnail all look alike, so say which file this is
+  _renderCaptioned(placeholder) {
+    if (!this.caption && !this.fileType) {
+      return placeholder
+    }
+    return html`<div class="captioned">
+      ${placeholder}
+      <div class="caption">
+        <div class="title">${this.caption}</div>
+        <div class="type">${this.fileType}</div>
+      </div>
+    </div>`
+  }
+
   // A caller's fallback icon, else the media type's icon, except for images
   // and media of unknown type, whose thumbnail should have loaded. Servers
   // without ffmpeg have no video thumbnails.
@@ -342,11 +394,11 @@ class GrampsjsImg extends LitElement {
 
   render() {
     if (this._error) {
-      return this.renderBrokenImage()
+      return this._renderCaptioned(this.renderBrokenImage())
     }
     const placeholderIcon = this._placeholderIcon()
     if (placeholderIcon) {
-      return this._renderPlaceholder(placeholderIcon)
+      return this._renderCaptioned(this._renderPlaceholder(placeholderIcon))
     }
     const img = this.size === 0 ? this._renderFull() : this._renderThumb()
     if (this.mime.startsWith('video')) {

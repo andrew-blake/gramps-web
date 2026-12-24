@@ -282,3 +282,21 @@ describe('the privacy of media in the list', () => {
     expect(renderItem({...row, private: true}, false)).not.toContain(mdiLock)
   })
 })
+
+describe('caption of a media tile', () => {
+  it('has the title and the file extension', () => {
+    const view = makeView()
+    view._ = s => s
+    const row = {handle: 'a', gramps_id: 'O1', desc: 'A letter', path: 'l.doc'}
+    const {values} = view._renderTile(row, 0)
+    expect(values).toContain('doc')
+    // once for the label of the tile, once for the caption
+    expect(values.filter(value => value === 'A letter')).toHaveLength(2)
+  })
+
+  it('has the path it needs from the API', () => {
+    const view = makeView()
+    view.appState = {i18n: {lang: 'en'}}
+    expect(view._fetchUrl).toMatch(/[=,]path,/)
+  })
+})

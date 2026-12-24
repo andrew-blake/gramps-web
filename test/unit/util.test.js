@@ -31,6 +31,7 @@ import {
   toWritableObject,
   taskErrorMessage,
   textDirection,
+  fileExtension,
 } from '../../src/util.js'
 
 // Helpers
@@ -843,5 +844,17 @@ describe('textDirection', () => {
     expect(textDirection('de_AT')).toBe('ltr')
     expect(textDirection('')).toBe('ltr')
     expect(textDirection(undefined)).toBe('ltr')
+  })
+})
+
+describe('fileExtension', () => {
+  it('reads the extension of a path in lower case', () => {
+    expect(fileExtension('a.b/letter.DOCX')).toBe('docx')
+  })
+
+  it('is empty for a name without an extension', () => {
+    expect(fileExtension('a.b/letter')).toBe('')
+    expect(fileExtension('Letter to Mr. Smith')).toBe('')
+    expect(fileExtension(undefined)).toBe('')
   })
 })

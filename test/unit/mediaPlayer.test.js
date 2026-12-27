@@ -1,10 +1,11 @@
 import {describe, it, expect, afterEach} from 'vitest'
 import {
-  mdiFile,
   mdiFileMusic,
+  mdiFilePdfBox,
   mdiFileVideo,
   mdiImageBroken,
   mdiMap,
+  mdiZipBox,
 } from '@mdi/js'
 import {isPlayableMime} from '../../src/components/GrampsjsMediaPlayer.js'
 import '../../src/components/GrampsjsImg.js'
@@ -81,7 +82,7 @@ describe('grampsjs-img placeholders', () => {
     ['application/vnd.google-earth.kml+xml', mdiMap],
     ['application/geo+json', mdiMap],
     ['application/gpx+xml', mdiMap],
-    ['application/zip', mdiFile],
+    ['application/zip', mdiZipBox],
   ])('renders a placeholder for %s', async (mime, path) => {
     for (const square of [true, false]) {
       // eslint-disable-next-line no-await-in-loop
@@ -143,7 +144,7 @@ describe('grampsjs-img placeholders', () => {
   })
 
   it.each([
-    ['application/pdf', mdiFile],
+    ['application/pdf', mdiFilePdfBox],
     ['', mdiImageBroken],
   ])('renders the icon for a failed %s thumbnail', async (mime, path) => {
     const el = await mount('grampsjs-img', {handle: 'h', size: 300, mime})

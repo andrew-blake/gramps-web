@@ -1,5 +1,5 @@
 import {describe, it, expect, beforeAll, afterAll, vi} from 'vitest'
-import {mdiFile, mdiFileMusic, mdiImage} from '@mdi/js'
+import {mdiFileMusic, mdiFilePdfBox, mdiImage} from '@mdi/js'
 import {
   _parseGrampsHref,
   renderInlineImages,
@@ -211,7 +211,7 @@ describe('renderInlineImages', () => {
     expect(a.querySelector('img')).toBeNull()
     expect(a.querySelector('.inline-image-caption')).toBeNull()
     expect(a.classList.contains('inline-image')).toBe(false)
-    expect(a.querySelector('grampsjs-icon').path).toBe(mdiFile)
+    expect(a.querySelector('grampsjs-icon').path).toBe(mdiFilePdfBox)
   })
 
   it('turns a video into a player captioned by a link', () => {

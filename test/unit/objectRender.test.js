@@ -1,5 +1,12 @@
 import {describe, it, expect} from 'vitest'
-import {mdiFile, mdiFileMusic, mdiFileVideo, mdiImage, mdiMap} from '@mdi/js'
+import {
+  mdiFileMusic,
+  mdiFilePdfBox,
+  mdiFileVideo,
+  mdiImage,
+  mdiMap,
+  mdiZipBox,
+} from '@mdi/js'
 import {renderIcon} from '../../src/objectRender.js'
 
 describe('renderIcon checksum', () => {
@@ -35,7 +42,7 @@ describe('renderIcon media type', () => {
   it.each([
     ['audio/mpeg', mdiFileMusic],
     ['application/vnd.google-earth.kml+xml', mdiMap],
-    ['application/zip', mdiFile],
+    ['application/zip', mdiZipBox],
   ])('renders the type icon for %s without a thumbnail', (mime, path) => {
     const result = renderIcon(media(mime))
     expect(result.strings.join('')).not.to.include('grampsjs-img')
@@ -45,7 +52,7 @@ describe('renderIcon media type', () => {
   it.each([
     ['image/jpeg', mdiImage],
     ['video/mp4', mdiFileVideo],
-    ['application/pdf', mdiFile],
+    ['application/pdf', mdiFilePdfBox],
   ])('renders a thumbnail for %s falling back to its icon', (mime, path) => {
     const result = renderIcon(media(mime))
     expect(result.strings.join('')).to.include('grampsjs-img')

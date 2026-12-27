@@ -48,10 +48,17 @@ import {
   mdiRoad,
   mdiBarn,
   mdiBookOpenVariant,
+  mdiEmail,
   mdiFile,
+  mdiFileCode,
+  mdiFileExcel,
   mdiFileMusic,
+  mdiFilePdfBox,
+  mdiFilePowerpoint,
   mdiFileVideo,
+  mdiFileWord,
   mdiMap,
+  mdiZipBox,
 } from '@mdi/js'
 import {renderIconSvg, ringsIconPath} from './icons.js'
 import './components/GrampsjsIcon.js'
@@ -811,6 +818,28 @@ export function hasThumbnail(mime) {
   )
 }
 
+// The first match wins, so text/ comes last. The same kind of file can have
+// several types, depending on the browser or on Gramps desktop.
+const FILE_ICONS = [
+  [/msword|ms-word|wordprocessingml|opendocument\.text|\/rtf$/, mdiFileWord],
+  [
+    /ms-excel|spreadsheetml|opendocument\.spreadsheet|\/csv$|(comma|tab)-separated-values$/,
+    mdiFileExcel,
+  ],
+  [
+    /ms-powerpoint|presentationml|opendocument\.presentation/,
+    mdiFilePowerpoint,
+  ],
+  [
+    /^application\/(vnd\.rar|(x-)?(zip|gzip|tar|bzip2|xz|7z|rar)(-compressed)?)$/,
+    mdiZipBox,
+  ],
+  [/\/(html|xhtml\+xml|xml|json)$/, mdiFileCode],
+  [/^message\/rfc822$/, mdiEmail],
+  [/^application\/pdf$/, mdiFilePdfBox],
+  [/^text\//, mdiFileDocument],
+]
+
 // The icon for media of type `mime`
 export function mediaIconPath(mime) {
   if (!mime || mime.startsWith('image')) {
@@ -825,7 +854,7 @@ export function mediaIconPath(mime) {
   if (isGeodataMime(mime)) {
     return mdiMap
   }
-  return mdiFile
+  return FILE_ICONS.find(([pattern]) => pattern.test(mime))?.[1] ?? mdiFile
 }
 
 export function fileWithMimeType(file) {

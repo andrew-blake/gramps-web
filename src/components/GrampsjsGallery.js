@@ -16,10 +16,15 @@ import './GrampsjsIcon.js'
 import '../views/GrampsjsViewMediaLightbox.js'
 import './GrampsjsFormMediaRef.js'
 import './GrampsjsRefDetails.js'
-import {refCountsStyles, refLists, renderRefCounts} from './refCounts.js'
+import {
+  refCounts,
+  refCountsStyles,
+  refLists,
+  renderRefCounts,
+} from './refCounts.js'
 import './GrampsjsFormNewMedia.js'
 import '@material/web/iconbutton/icon-button.js'
-import {fireEvent} from '../util.js'
+import {fileExtension, fireEvent} from '../util.js'
 import {GrampsjsAppStateMixin} from '../mixins/GrampsjsAppStateMixin.js'
 import {DragReorderController} from '../dragReorderController.js'
 import {renderIcon, renderPrivacyIcon, rowPrivacy} from '../objectRender.js'
@@ -78,6 +83,12 @@ export class GrampsjsGallery extends GrampsjsAppStateMixin(LitElement) {
         .tile grampsjs-img {
           position: absolute;
           inset: 0;
+        }
+
+        /* keep the caption clear of the controls at the bottom */
+        .tile.has-controls {
+          --grampsjs-img-caption-inset: 38px;
+          --grampsjs-img-caption-lines: 1;
         }
 
         .first-tile-badge {
@@ -255,15 +266,17 @@ export class GrampsjsGallery extends GrampsjsAppStateMixin(LitElement) {
   }
 
   _renderThumbnail(i, firstTileIndex) {
-    const {handle, mime, checksum} = this.media[i]
+    const {handle, mime, checksum, desc, path} = this.media[i]
     const {rect} = this.mediaRef[i]
     const privacyIcon = renderPrivacyIcon(
       rowPrivacy(this.media[i], this.mediaRef[i]),
       this.appState,
       {inline: false}
     )
+    const hasControls =
+      this.edit || refCounts(refLists(this.mediaRef[i])).length > 0
     return html`
-      <div class="tile">
+      <div class="tile ${hasControls ? 'has-controls' : ''}">
         <grampsjs-img
           square
           cover
@@ -272,6 +285,8 @@ export class GrampsjsGallery extends GrampsjsAppStateMixin(LitElement) {
           .rect="${rect || []}"
           mime="${mime}"
           checksum="${checksum}"
+          caption="${desc || this.media[i].gramps_id}"
+          fileType="${fileExtension(path)}"
           @click="${() => this._handleClick(i)}"
         ></grampsjs-img>
         ${this.edit && this.firstTileLabel && i === firstTileIndex

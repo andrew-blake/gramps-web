@@ -1,5 +1,6 @@
 import {describe, it, expect} from 'vitest'
 import '../../src/components/GrampsjsGallery.js'
+import {getInitialAppState} from '../../src/appState.js'
 
 // a gallery during a drag that would move the tile `from` to `to`
 function galleryDragging(target) {
@@ -37,5 +38,45 @@ describe('media privacy on the gallery', () => {
     expect(actions).to.deep.equal([
       {action: 'updateLinkedMedia', media, data: {private: true}},
     ])
+  })
+})
+
+describe('caption of a gallery tile', () => {
+  async function tile(props) {
+    const gallery = document.createElement('grampsjs-gallery')
+    Object.assign(gallery, {
+      appState: {...getInitialAppState(), apiGet: async () => ({})},
+      media: [
+        {
+          handle: 'm1',
+          gramps_id: 'O1',
+          mime: 'application/msword',
+          desc: 'A letter',
+          path: 'a/letter.doc',
+        },
+      ],
+      mediaRef: [{ref: 'm1'}],
+      ...props,
+    })
+    document.body.appendChild(gallery)
+    await gallery.updateComplete
+    gallery.remove()
+    return gallery.renderRoot.querySelector('.tile')
+  }
+
+  it('has the title and the file extension', async () => {
+    const img = (await tile()).querySelector('grampsjs-img')
+    expect(img.caption).to.equal('A letter')
+    expect(img.fileType).to.equal('doc')
+  })
+
+  it('makes room for the controls at the bottom', async () => {
+    const isRaised = async props =>
+      (await tile(props)).classList.contains('has-controls')
+    expect(await isRaised()).to.equal(false)
+    expect(await isRaised({edit: true})).to.equal(true)
+    expect(
+      await isRaised({mediaRef: [{ref: 'm1', note_list: ['n1']}]})
+    ).to.equal(true)
   })
 })

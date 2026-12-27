@@ -4,7 +4,7 @@ import '@material/web/button/filled-button.js'
 import {sharedStyles} from '../SharedStyles.js'
 import {GrampsjsAppStateMixin} from '../mixins/GrampsjsAppStateMixin.js'
 
-import {fireEvent} from '../util.js'
+import {fileExtension, fireEvent} from '../util.js'
 import {awaitTaskResponse, showUploadProgress} from '../taskResponse.js'
 import './GrampsjsFormUpload.js'
 import './GrampsjsTaskProgressIndicator.js'
@@ -14,8 +14,6 @@ import './GrampsjsImportExportReport.js'
 import './GrampsjsHelpButton.js'
 import './GrampsjsDocButton.js'
 import './GrampsjsHomePerson.js'
-
-const fileExtension = file => file.name.split('.').pop().toLowerCase()
 
 export class GrampsjsImport extends GrampsjsAppStateMixin(LitElement) {
   static get styles() {
@@ -249,7 +247,7 @@ export class GrampsjsImport extends GrampsjsAppStateMixin(LitElement) {
     prog.open = true
     const query = dryRun ? '?dry_run=true' : ''
     const res = await this.appState.apiPost(
-      `/api/importers/${fileExtension(file)}/file${query}`,
+      `/api/importers/${fileExtension(file.name)}/file${query}`,
       file,
       {
         isJson: false,
@@ -313,7 +311,7 @@ export class GrampsjsImport extends GrampsjsAppStateMixin(LitElement) {
       return
     }
 
-    const ext = fileExtension(uploadForm.file)
+    const ext = fileExtension(uploadForm.file.name)
     // a GEDZip file (.gdz) is a ZIP archive, too
     if (ext === 'zip' || ext === 'gdz') {
       this._uploadHint = this._renderZipHint()

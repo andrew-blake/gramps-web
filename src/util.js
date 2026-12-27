@@ -840,6 +840,11 @@ const FILE_ICONS = [
   [/^text\//, mdiFileDocument],
 ]
 
+// 'docx' for 'letters/1938.DOCX', '' for a file without an extension
+export function fileExtension(path) {
+  return (path ?? '').match(/\.([^./\\\s]{1,8})$/)?.[1].toLowerCase() ?? ''
+}
+
 // The icon for media of type `mime`
 export function mediaIconPath(mime) {
   if (!mime || mime.startsWith('image')) {
@@ -858,7 +863,7 @@ export function mediaIconPath(mime) {
 }
 
 export function fileWithMimeType(file) {
-  const extension = file.name.split('.').pop().toLowerCase()
+  const extension = fileExtension(file.name)
   const type = MIME_BY_EXTENSION[extension]
   if (!type || file.type === type) return file
   return new File([file], file.name, {type, lastModified: file.lastModified})

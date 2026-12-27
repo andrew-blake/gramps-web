@@ -20,7 +20,7 @@ import '../components/GrampsjsTooltip.js'
 import '../components/GrampsjsIcon.js'
 import {isPlayableMime} from '../components/GrampsjsMediaPlayer.js'
 import {getMediaUrl} from '../api.js'
-import {getMediaRegions} from '../util.js'
+import {fileExtension, getMediaRegions, mediaIconPath} from '../util.js'
 
 // Make sure to synchronize this with the CSS variable --grampsjs-lightbox-toolbar-height in GrampsjsLightbox.js
 const LIGHTBOX_TOOLBAR_HEIGHT = 70
@@ -78,6 +78,18 @@ export class GrampsjsViewMediaLightbox extends GrampsjsView {
           line-height: var(--md-sys-typescale-label-medium-line-height, 16px);
           font-weight: var(--md-sys-typescale-label-medium-weight, 500);
           letter-spacing: 0.5px;
+        }
+
+        .no-preview {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 24px;
+          font-size: 18px;
+        }
+
+        .no-preview .type {
+          text-transform: uppercase;
         }
 
         object > p {
@@ -261,7 +273,19 @@ export class GrampsjsViewMediaLightbox extends GrampsjsView {
         mime="${mime}"
       ></grampsjs-media-player>`
     }
-    return this._renderImage()
+    const extension = fileExtension(this._data.path)
+    return html`<div class="no-preview">
+      <grampsjs-icon
+        path="${mediaIconPath(mime)}"
+        height="160"
+        width="160"
+        color="currentColor"
+      ></grampsjs-icon>
+      ${extension ? html`<span class="type">${extension}</span>` : ''}
+      <md-filled-button @click="${this._handleDownload}">
+        ${this._('Download')}
+      </md-filled-button>
+    </div>`
   }
 
   _innerContainerContentImage() {
